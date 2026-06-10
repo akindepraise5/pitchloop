@@ -20,24 +20,19 @@ export default function EditPitchPage() {
 
   function handleSubmit(data: Omit<PitchRecord, 'id' | 'createdAt' | 'updatedAt'>) {
     updatePitch(id, data);
-    router.push('/tracker');
+  }
+
+  if (!pitch) {
+    return (
+      <div className="mx-auto max-w-3xl p-4 md:p-6 xl:p-8">
+        <div className="rounded-2xl border border-[#ECECEC] bg-white py-10 text-center text-sm text-gray-400 shadow-card">
+          Loading...
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-2xl mx-auto">
-      <div className="mb-6 pt-1">
-        <h1 className="text-2xl font-bold text-[#0A0A0A] tracking-tight">Edit Pitch</h1>
-        {pitch && (
-          <p className="text-sm text-gray-400 mt-0.5">{pitch.companyName}</p>
-        )}
-      </div>
-      <div className="bg-white rounded-2xl border border-[#EBEBEB] p-5 md:p-6">
-        {pitch ? (
-          <PitchForm initialData={pitch} onSubmit={handleSubmit} />
-        ) : (
-          <div className="py-10 text-center text-gray-400 text-sm">Loading...</div>
-        )}
-      </div>
-    </div>
+    <PitchForm initialData={pitch} onSubmit={handleSubmit} onExit={() => router.push('/tracker')} />
   );
 }
