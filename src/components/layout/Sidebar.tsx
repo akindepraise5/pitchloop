@@ -12,8 +12,6 @@ import {
   CalendarDaysIcon,
   AlertCircleIcon,
   Search01Icon,
-  ArrowDown01Icon,
-  UserCircleIcon,
   Cancel01Icon,
   Rocket01Icon,
   PlusSignIcon,
@@ -47,35 +45,9 @@ export function Sidebar() {
   return (
     <aside className="hidden md:flex fixed left-0 top-0 h-full w-60 flex-col bg-white border-r border-[#ECECEC] shadow-[4px_0_24px_-14px_rgba(0,0,0,0.06)] z-40">
 
-      {/* Logo */}
-      <div className="px-5 pt-5 pb-3.5">
-        <Link href="/dashboard" className="flex items-center gap-2.5">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" className="shrink-0">
-            <path
-              d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5 5.2 5.2 0 1 0-5.2-5.2 2.4 2.4 0 1 1 2.4 2.4"
-              stroke="#0A0A0A"
-              strokeWidth="2"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </svg>
-          <span className="font-bold text-[#0A0A0A] text-[16px] tracking-tight">Pitchloop</span>
-        </Link>
-      </div>
-
-      {/* Workspace selector */}
-      <div className="px-3 pb-2.5">
-        <button className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-[#EBEBEB] hover:bg-gray-50 transition-colors">
-          <span className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center shrink-0">
-            <HugeiconsIcon icon={UserCircleIcon} size={13} className="text-gray-500" strokeWidth={1.8} />
-          </span>
-          <span className="flex-1 text-left text-sm font-medium text-[#0A0A0A] truncate">Personal Tracker</span>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={14} className="text-gray-400 shrink-0" strokeWidth={1.8} />
-        </button>
-      </div>
 
       {/* Search */}
-      <div className="px-3 pb-3">
+      <div className="px-3 py-5 pb-3">
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 border border-[#EBEBEB] cursor-default">
           <HugeiconsIcon icon={Search01Icon} size={13} className="text-gray-400" strokeWidth={1.6} />
           <span className="flex-1 text-sm text-gray-400">Search</span>
@@ -169,19 +141,6 @@ export function Sidebar() {
         )}
       </div>
 
-      {/* User profile */}
-      <div className="border-t border-[#EBEBEB] px-4 py-3.5">
-        <button className="w-full flex items-center gap-3 hover:bg-gray-50 rounded-lg px-1 py-1 transition-colors group">
-          <div className="w-8 h-8 rounded-full bg-[#0A0A0A] flex items-center justify-center shrink-0">
-            <span className="text-white text-[11px] font-bold">PO</span>
-          </div>
-          <div className="flex-1 text-left min-w-0">
-            <p className="text-sm font-semibold text-[#0A0A0A] leading-tight">Praise O.</p>
-            <p className="text-[11px] text-gray-400 leading-tight">Free Plan</p>
-          </div>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={14} className="text-gray-400 group-hover:text-gray-600 transition-colors shrink-0" strokeWidth={1.8} />
-        </button>
-      </div>
 
     </aside>
   );
