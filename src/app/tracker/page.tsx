@@ -181,18 +181,22 @@ export default function TrackerPage() {
             </SelectContent>
           </Select>
 
-          {/* Filters button */}
-          <button
-            onClick={hasActiveFilters ? clearAll : undefined}
-            className={`h-[42px] px-3.5 flex items-center gap-1.5 rounded-xl border text-sm transition-colors whitespace-nowrap ${
-              hasActiveFilters
-                ? 'border-[#0A0A0A] border-[1.5px] text-[#0A0A0A] font-medium bg-white cursor-pointer'
-                : 'border-[#E8E8E8] text-gray-500 bg-white cursor-default'
-            }`}
-          >
-            <HugeiconsIcon icon={SlidersHorizontalIcon} size={14} strokeWidth={1.8} />
-            {hasActiveFilters ? `Filters (${activeFilterCount})` : 'Filters'}
-          </button>
+          {/* Filters button — clears all when active, inert indicator when not */}
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="h-[42px] px-3.5 flex items-center gap-1.5 rounded-xl border border-[1.5px] border-[#0A0A0A] text-sm font-medium text-[#0A0A0A] bg-white transition-colors hover:bg-gray-50 whitespace-nowrap"
+            >
+              <HugeiconsIcon icon={SlidersHorizontalIcon} size={14} strokeWidth={1.8} />
+              Filters ({activeFilterCount})
+            </button>
+          ) : (
+            <span className="h-[42px] px-3.5 flex items-center gap-1.5 rounded-xl border border-[#E8E8E8] text-sm text-gray-400 bg-white whitespace-nowrap select-none">
+              <HugeiconsIcon icon={SlidersHorizontalIcon} size={14} strokeWidth={1.8} />
+              Filters
+            </span>
+          )}
 
           {/* Mobile Add */}
           <Link

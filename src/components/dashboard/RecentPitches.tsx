@@ -1,6 +1,11 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight01Icon, More01Icon, PlusSignIcon, CalendarDaysIcon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon, More01Icon, PlusSignIcon, CalendarDaysIcon, PencilEdit01Icon, Delete01Icon } from '@hugeicons/core-free-icons';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PlatformDisplay } from '@/components/ui/PlatformDisplay';
 import { formatDisplayDate, getTodayISO } from '@/lib/pitch-utils';
@@ -50,7 +55,7 @@ function followUpColor(dateStr: string): string {
   return 'text-gray-500';
 }
 
-/* Responsive column template — grows from 4 cols (mobile) → 5 (md) → 7 (lg) */
+/* Responsive column template */
 const COLS =
   'grid-cols-[1.6fr_1fr_1.2fr_auto] ' +
   'md:grid-cols-[1.6fr_0.9fr_1fr_1.2fr_auto] ' +
@@ -58,10 +63,52 @@ const COLS =
 
 /* ─── Component ─────────────────────────────────────── */
 
-export function RecentPitches({ pitches }: { pitches: PitchRecord[] }) {
+interface RecentPitchesProps {
+  pitches: PitchRecord[];
+  onDelete: (id: string) => void;
+}
+
+export function RecentPitches({ pitches, onDelete }: RecentPitchesProps) {
+  const router = useRouter();
   const recent = [...pitches]
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 6);
+
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    function handler(e: MouseEvent) {
+      if (!(e.target as Element).closest('[data-recent-menu]')) {
+        setOpenMenu(null);
+        setMenuPos(null);
+      }
+    }
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [openMenu]);
+
+  function toggleMenu(e: React.MouseEvent<HTMLButtonElement>, id: string) {
+    if (openMenu === id) {
+      setOpenMenu(null);
+      setMenuPos(null);
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setMenuPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+      setOpenMenu(id);
+    }
+  }
+
+  function handleDelete(id: string, name: string) {
+    setOpenMenu(null);
+    setMenuPos(null);
+    if (window.confirm(`Delete pitch for "${name}"? This cannot be undone.`)) {
+      onDelete(id);
+    }
+  }
+
+  const openPitch = openMenu ? recent.find((p) => p.id === openMenu) ?? null : null;
 
   return (
     <div className="bg-white rounded-2xl border border-[#ECECEC] shadow-card overflow-hidden">
@@ -86,8 +133,6 @@ export function RecentPitches({ pitches }: { pitches: PitchRecord[] }) {
             <path d="M78 80 Q92 65 98 46" stroke="#D8D8D4" strokeWidth="1.2" strokeDasharray="3 3" strokeLinecap="round" />
             <path d="M42 50 L42 44 M39 47 L45 47" stroke="#CFCFCB" strokeWidth="1.5" strokeLinecap="round" />
             <path d="M118 56 L118 50 M115 53 L121 53" stroke="#D6D6D2" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M128 80 L128 76 M126 78 L130 78" stroke="#DCDCDA" strokeWidth="1.2" strokeLinecap="round" />
-            <path d="M50 104 L50 100 M48 102 L52 102" stroke="#D8D8D4" strokeWidth="1.2" strokeLinecap="round" />
           </svg>
 
           <div>
@@ -176,7 +221,15 @@ export function RecentPitches({ pitches }: { pitches: PitchRecord[] }) {
 
                   {/* Actions */}
                   <div className="flex justify-end">
-                    <button className="h-7 w-7 flex items-center justify-center rounded-lg text-gray-300 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+                    <button
+                      data-recent-menu
+                      onClick={(e) => toggleMenu(e, pitch.id)}
+                      className={`h-7 w-7 flex items-center justify-center rounded-lg transition-colors ${
+                        openMenu === pitch.id
+                          ? 'text-[#0A0A0A] bg-gray-100'
+                          : 'text-gray-300 hover:text-gray-600 hover:bg-gray-100'
+                      }`}
+                    >
                       <HugeiconsIcon icon={More01Icon} size={15} strokeWidth={1.8} />
                     </button>
                   </div>
@@ -186,6 +239,34 @@ export function RecentPitches({ pitches }: { pitches: PitchRecord[] }) {
           </div>
         </div>
       )}
+
+      {/* Portal dropdown */}
+      {openMenu && openPitch && menuPos && typeof window !== 'undefined' &&
+        createPortal(
+          <div
+            data-recent-menu
+            style={{ position: 'fixed', top: menuPos.top, right: menuPos.right, zIndex: 9999 }}
+            className="w-44 bg-white rounded-xl border border-[#ECECEC] shadow-pop overflow-hidden py-1"
+          >
+            <button
+              onClick={() => { setOpenMenu(null); router.push(`/tracker/${openPitch.id}/edit`); }}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-[#0A0A0A] hover:bg-[#F5F5F3] transition-colors text-left"
+            >
+              <HugeiconsIcon icon={PencilEdit01Icon} size={15} strokeWidth={1.8} className="text-gray-400 shrink-0" />
+              Edit
+            </button>
+            <div className="my-1 h-px bg-[#F0F0EE] mx-2" />
+            <button
+              onClick={() => handleDelete(openPitch.id, openPitch.companyName)}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors text-left"
+            >
+              <HugeiconsIcon icon={Delete01Icon} size={15} strokeWidth={1.8} className="shrink-0" />
+              Delete
+            </button>
+          </div>,
+          document.body
+        )
+      }
     </div>
   );
 }

@@ -69,10 +69,11 @@ export function FollowUpCard({ pitch, accent = 'blue' }: FollowUpCardProps) {
       )}
 
       <div className="pt-0.5">
-        <Link href={`/tracker/${pitch.id}/edit`}>
-          <button className="text-xs font-medium text-gray-500 bg-white border border-[#EBEBEB] rounded-lg px-3 py-1.5 hover:bg-gray-50 hover:border-gray-300 transition-colors">
-            Edit Record
-          </button>
+        <Link
+          href={`/tracker/${pitch.id}/edit`}
+          className="inline-flex items-center text-xs font-medium text-gray-500 bg-white border border-[#EBEBEB] rounded-lg px-3 py-1.5 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+        >
+          Edit Record
         </Link>
       </div>
     </div>

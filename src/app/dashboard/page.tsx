@@ -11,6 +11,22 @@ import { TodayFollowUps } from '@/components/dashboard/TodayFollowUps';
 import { RecentPitches } from '@/components/dashboard/RecentPitches';
 import { OutreachProgress } from '@/components/dashboard/OutreachProgress';
 import { getDashboardStats, getFollowUpGroups } from '@/lib/pitch-utils';
+import type { PitchRecord } from '@/lib/types';
+
+function exportCSV(pitches: PitchRecord[]) {
+  const headers = ['Company', 'Contact', 'Platform', 'Pitch Type', 'Status', 'Date Pitched', 'Next Follow-up', 'Next Action', 'Notes'];
+  const rows = pitches.map((p) =>
+    [p.companyName, p.contactPerson ?? '', p.platform ?? '', p.pitchType ?? '',
+     p.status, p.datePitched ?? '', p.nextFollowUpDate ?? '', p.nextAction ?? '', p.notes ?? '']
+      .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+      .join(',')
+  );
+  const csv = [headers.join(','), ...rows].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `pitchloop-${new Date().toISOString().slice(0, 10)}.csv` });
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 /* ─── Stat card ─────────────────────────────────────── */
 
@@ -48,7 +64,7 @@ function StatCard({ label, value, helper, icon, iconBg, iconColor, badge, badgeC
 /* ─── Page ───────────────────────────────────────────── */
 
 export default function DashboardPage() {
-  const { pitches } = usePitches();
+  const { pitches, deletePitch } = usePitches();
   const stats = getDashboardStats(pitches);
   const { today: todayFollowUps } = getFollowUpGroups(pitches);
   const hasPitches = pitches.length > 0;
@@ -73,7 +89,11 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <button className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#E5E5E5] text-[#0A0A0A] text-sm font-semibold shadow-sm hover:bg-gray-50 active:scale-[0.98] transition-all">
+          <button
+            onClick={() => exportCSV(pitches)}
+            disabled={pitches.length === 0}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#E5E5E5] text-[#0A0A0A] text-sm font-semibold shadow-sm hover:bg-gray-50 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"
+          >
             <HugeiconsIcon icon={Upload01Icon} size={15} strokeWidth={1.8} />
             Export
           </button>
@@ -150,7 +170,7 @@ export default function DashboardPage() {
       )}
 
       {/* ── Recent Pitches ── */}
-      <RecentPitches pitches={pitches} />
+      <RecentPitches pitches={pitches} onDelete={deletePitch} />
 
     </div>
   );
