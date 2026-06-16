@@ -18,15 +18,15 @@ export default function EditPitchPage() {
     return null;
   }
 
-  function handleSubmit(data: Omit<PitchRecord, 'id' | 'createdAt' | 'updatedAt'>) {
-    updatePitch(id, data);
+  async function handleSubmit(data: Omit<PitchRecord, 'id' | 'createdAt' | 'updatedAt'>) {
+    await updatePitch(id, data);
   }
 
   if (!pitch) {
     return (
       <div className="mx-auto max-w-3xl p-4 md:p-6 xl:p-8">
         <div className="rounded-2xl border border-[#ECECEC] bg-white py-10 text-center text-sm text-gray-400 shadow-card">
-          Loading...
+          Loading…
         </div>
       </div>
     );

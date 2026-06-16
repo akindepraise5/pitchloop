@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Home01Icon,
@@ -15,7 +15,9 @@ import {
   Cancel01Icon,
   Rocket01Icon,
   PlusSignIcon,
+  Logout01Icon,
 } from '@hugeicons/core-free-icons';
+import { createClient } from '@/lib/supabase/client';
 import { usePitches } from '@/hooks/usePitches';
 import { getPitchesThisMonth } from '@/lib/pitch-utils';
 
@@ -35,12 +37,28 @@ const shortcuts = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { pitches } = usePitches();
   const [promoOpen, setPromoOpen] = useState(true);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
   const thisMonth = getPitchesThisMonth(pitches);
   const progress = Math.min(100, Math.round((thisMonth / MONTHLY_GOAL) * 100));
   const isEmpty = thisMonth === 0;
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUserEmail(user?.email ?? null);
+    });
+  }, []);
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/auth/login');
+    router.refresh();
+  }
 
   return (
     <aside className="hidden md:flex fixed left-0 top-0 h-full w-60 flex-col bg-white border-r border-[#ECECEC] shadow-[4px_0_24px_-14px_rgba(0,0,0,0.06)] z-40">
@@ -141,6 +159,24 @@ export function Sidebar() {
         )}
       </div>
 
+      {/* User footer */}
+      {userEmail && (
+        <div className="border-t border-[#EBEBEB] px-3 py-3 shrink-0">
+          <div className="flex items-center gap-2.5 px-2">
+            <div className="w-6 h-6 rounded-md bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-600 shrink-0 uppercase">
+              {userEmail.charAt(0)}
+            </div>
+            <p className="text-xs text-gray-400 truncate flex-1 min-w-0">{userEmail}</p>
+            <button
+              onClick={handleLogout}
+              title="Sign out"
+              className="text-gray-300 hover:text-gray-600 transition-colors shrink-0"
+            >
+              <HugeiconsIcon icon={Logout01Icon} size={15} strokeWidth={1.8} />
+            </button>
+          </div>
+        </div>
+      )}
 
     </aside>
   );

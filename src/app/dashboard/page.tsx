@@ -1,11 +1,13 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   LayoutGridIcon, SentIcon, Chat01Icon, Award01Icon,
   CalendarDaysIcon, PlusSignIcon, Upload01Icon,
 } from '@hugeicons/core-free-icons';
+import { createClient } from '@/lib/supabase/client';
 import { usePitches } from '@/hooks/usePitches';
 import { TodayFollowUps } from '@/components/dashboard/TodayFollowUps';
 import { RecentPitches } from '@/components/dashboard/RecentPitches';
@@ -65,7 +67,20 @@ function StatCard({ label, value, helper, icon, iconBg, iconColor, badge, badgeC
 
 export default function DashboardPage() {
   const { pitches, deletePitch } = usePitches();
+  const [firstName, setFirstName] = useState('there');
   const stats = getDashboardStats(pitches);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return;
+      const metaName =
+        (user.user_metadata?.full_name as string | undefined) ??
+        (user.user_metadata?.name as string | undefined);
+      const name = metaName?.trim().split(/\s+/)[0] || user.email?.split('@')[0];
+      if (name) setFirstName(name);
+    });
+  }, []);
   const { today: todayFollowUps } = getFollowUpGroups(pitches);
   const hasPitches = pitches.length > 0;
 
@@ -82,7 +97,7 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h1 className="text-[26px] md:text-[30px] font-bold text-[#0A0A0A] tracking-tight leading-tight">
-            Welcome back, Praise!
+            Welcome back, {firstName}!
           </h1>
           <p className="text-sm text-gray-500 mt-1 leading-relaxed">
             Keep your outreach moving and follow up with the right people today.
